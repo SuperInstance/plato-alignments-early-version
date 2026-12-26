@@ -1,7 +1,11 @@
 """plato_alignments — Capture agent context at snap point, store as alignment resource.
 Summon later. The fleet gets smarter with every snap point."""
 
-import json, time, hashlib, os
+import hashlib
+import json
+import os
+import time
+
 
 class AlignmentArtifact:
     """A snapshotted agent context at the point BEFORE the right response.
@@ -61,7 +65,8 @@ class AlignmentRegistry:
             # Try loading from disk
             path = os.path.join(self.path, f"{artifact_id}.json")
             if os.path.exists(path):
-                data = json.load(open(path))
+                with open(path) as f:
+                    data = json.load(f)
                 artifact = AlignmentArtifact(
                     data["agent"], data["room"], {},
                     type('obj', (object,), {'t': data['snapshot_t'], 'w': data['snapshot_w'], 'residual': data['snap_residual']})(),
@@ -116,8 +121,8 @@ if __name__ == "__main__":
         description="forge constraint optimization on ARM64 Neoverse-N1",
     )
     print(f"  Alignment captured: {artifact_id}")
-    print(f"  Description: forge constraint optimization on ARM64 Neoverse-N1")
-    print(f"  Residual at snap: 0.003 (integral alignment)")
+    print("  Description: forge constraint optimization on ARM64 Neoverse-N1")
+    print("  Residual at snap: 0.003 (integral alignment)")
     
     # Same agent captures another alignment in a different context
     registry.capture(
@@ -140,15 +145,15 @@ if __name__ == "__main__":
     aligned = registry.summon(artifact_id, new_context)
     
     if aligned:
-        print(f"  Alignment loaded into new agent context:")
+        print("  Alignment loaded into new agent context:")
         print(f"    Calibrated T: {aligned['_calibrated_t']}")
         print(f"    Calibrated W: {aligned['_calibrated_w']}")
         print(f"    Residual:     {aligned['_residual']}")
         print(f"    Description:  {aligned['_alignment']['description']}")
-        print(f"  The new agent inherits the calibration knowledge.")
-        print(f"  No training needed. The context is the alignment resource.")
+        print("  The new agent inherits the calibration knowledge.")
+        print("  No training needed. The context is the alignment resource.")
     
     print(f"\n{'='*65}")
-    print(f"The fleet gets smarter with every snap point.")
-    print(f"Every successful alignment is an artifact. Every artifact is summonable.")
-    print(f"This is how PLATO becomes a superpower.")
+    print("The fleet gets smarter with every snap point.")
+    print("Every successful alignment is an artifact. Every artifact is summonable.")
+    print("This is how PLATO becomes a superpower.")
